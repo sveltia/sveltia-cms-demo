@@ -2,7 +2,7 @@
  * Examples of the Sveltia CMS JavaScript API, used by the API Examples collection in `config.yml`.
  * The `CMS` object and the `html` tag for writing React components with HTM are globals defined by
  * the CMS script loaded before this one. The sections follow the order of the API documentation.
- * @see https://sveltiacms.app/en/docs/api
+ * @see https://sveltiacms.app/docs/api
  */
 
 /* global CMS, html */
@@ -10,8 +10,8 @@
 const { useState } = CMS.React;
 
 // Custom preview styles and templates: a postcard
-// https://sveltiacms.app/en/docs/api/preview-styles
-// https://sveltiacms.app/en/docs/api/preview-templates
+// https://sveltiacms.app/docs/api/preview-styles
+// https://sveltiacms.app/docs/api/preview-templates
 
 CMS.registerPreviewStyle(
   `
@@ -55,7 +55,7 @@ const PostcardPreview = ({ entry, widgetFor, getAsset }) => {
 CMS.registerPreviewTemplate('postcard', PostcardPreview);
 
 // Custom editor components, available in every RichText field, in the order of the Insert menu
-// https://sveltiacms.app/en/docs/api/editor-components
+// https://sveltiacms.app/docs/api/editor-components
 
 // A block with a custom Markdown syntax and a DOM element preview
 CMS.registerEditorComponent({
@@ -187,7 +187,7 @@ CMS.registerEditorComponent({
 });
 
 // Custom field type: a star rating stored as a number
-// https://sveltiacms.app/en/docs/api/field-types
+// https://sveltiacms.app/docs/api/field-types
 
 /**
  * Editor control of the Rating field type.
@@ -257,7 +257,7 @@ CMS.registerFieldType({
 });
 
 // Custom string transformation: initials of a name, used in a Compute field and a List summary
-// https://sveltiacms.app/en/docs/api/string-transformations
+// https://sveltiacms.app/docs/api/string-transformations
 
 CMS.registerStringTransformation('initials', (value) =>
   String(value ?? '')
@@ -268,7 +268,7 @@ CMS.registerStringTransformation('initials', (value) =>
 );
 
 // Custom page: a guide to this demo, shown in the global toolbar
-// https://sveltiacms.app/en/docs/api/custom-pages
+// https://sveltiacms.app/docs/api/custom-pages
 
 const API_EXAMPLES = [
   ['Custom Preview Styles & Templates', 'postcard', 'preview-templates'],
@@ -299,7 +299,7 @@ const DemoGuide = () => html`
           <li key=${file}>
             <a href=${`#/collections/api/entries/${file}`}>${label}</a>
             ${' · '}
-            <a href=${`https://sveltiacms.app/en/docs/api/${doc}`} target="_blank">Docs</a>
+            <a href=${`https://sveltiacms.app/docs/api/${doc}`} target="_blank">Docs</a>
           </li>
         `,
       )}
@@ -315,7 +315,7 @@ CMS.registerCustomPage({
 });
 
 // Event hooks: count the saves of an entry and record the time of the last one
-// https://sveltiacms.app/en/docs/api/events
+// https://sveltiacms.app/docs/api/events
 
 CMS.registerEventListener({
   name: 'preSave',

@@ -24,4 +24,4 @@ Ceci est une démo en direct de [Sveltia CMS](https://sveltiacms.app/). Tout ce 
 
 Le contenu de la démo est copié dans votre navigateur la première fois que vous vous connectez. Pour le retrouver, ouvrez les **Paramètres**, choisissez l’onglet **Avancé** et cliquez sur **Effacer toutes les données**.
 
-Envie d’utiliser Sveltia CMS sur votre propre site ? Consultez le [guide de démarrage](https://sveltiacms.app/en/docs/start).
+Envie d’utiliser Sveltia CMS sur votre propre site ? Consultez le [guide de démarrage](https://sveltiacms.app/docs/start).

@@ -5,16 +5,16 @@ The source of [demo.sveltiacms.app](https://demo.sveltiacms.app/), a live demo o
 ## How it works
 
 - `index.html` loads the latest Sveltia CMS from unpkg, and `config.yml` configures it with the `test-repo` backend, which keeps files in the browser’s [origin private file system](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) (OPFS). Nothing a visitor does leaves their browser.
-- The `<link rel="cms-seed-url" href="/seed/manifest.json">` element in `index.html` tells the CMS where to find the sample content. On the first sign-in, every file listed in the manifest is copied from `seed/` to OPFS. See [Seeding Content](https://sveltiacms.app/en/docs/backends/test#seeding-content) in the docs.
+- The `<link rel="cms-seed-url" href="/seed/manifest.json">` element in `index.html` tells the CMS where to find the sample content. On the first sign-in, every file listed in the manifest is copied from `seed/` to OPFS. See [Seeding Content](https://sveltiacms.app/docs/backends/test#seeding-content) in the docs.
 - The visitor’s changes are kept across reloads. To start over, choose Settings › Advanced › Erase All Data.
 
 The sample content shows off:
 
-- **Posts**: a multilingual collection in English, Japanese and French (`multiple_folders` structure), with a relation to Authors, filters, groups, a draft, a [table view](https://sveltiacms.app/en/docs/collections/entries/views#table-view) with custom columns (`table_columns`) and [bulk editing](https://sveltiacms.app/en/docs/collections/entries/operations#bulk-editing-entries) (`bulk_edit`)
+- **Posts**: a multilingual collection in English, Japanese and French (`multiple_folders` structure), with a relation to Authors, filters, groups, a draft, a [table view](https://sveltiacms.app/docs/collections/entries/views#table-view) with custom columns (`table_columns`) and [bulk editing](https://sveltiacms.app/docs/collections/entries/operations#bulk-editing-entries) (`bulk_edit`)
 - **Authors**: YAML entries with a collection-level media folder, table columns and bulk editing
 - **Pages**: a nested collection shown as a tree
 - **Field Types**: a file collection with one entry per built-in field type, showing its main options
-- **API Examples**: [JavaScript API](https://sveltiacms.app/en/docs/api) examples defined in `api.js`: custom preview styles and templates, editor components, a field type and a string transformation, event hooks, and a Demo Guide custom page
+- **API Examples**: [JavaScript API](https://sveltiacms.app/docs/api) examples defined in `api.js`: custom preview styles and templates, editor components, a field type and a string transformation, event hooks, and a Demo Guide custom page
 - **Site Settings**, **Navigation** and **Theme**: singletons in YAML (with `single_file` i18n), JSON and TOML
 - **Downloads**: an asset collection
 

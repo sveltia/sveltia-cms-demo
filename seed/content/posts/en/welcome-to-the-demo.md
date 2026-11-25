@@ -24,4 +24,4 @@ This is a live demo of [Sveltia CMS](https://sveltiacms.app/). Everything you se
 
 The demo content is copied to your browser the first time you sign in. To get it back, open **Settings**, select the **Advanced** tab and click **Erase All Data**.
 
-Ready to use Sveltia CMS on your own site? Check out the [Getting Started guide](https://sveltiacms.app/en/docs/start).
+Ready to use Sveltia CMS on your own site? Check out the [Getting Started guide](https://sveltiacms.app/docs/start).
