@@ -9,3 +9,4 @@ css: |-
     border-radius: 8px;
     padding: 16px;
   }
+wrapped: This is a long line of Markdown that wraps at the edge of the editor instead of scrolling sideways, so you can read all of it without moving the view.

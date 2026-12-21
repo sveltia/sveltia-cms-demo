@@ -1,0 +1,12 @@
+owner:
+  name: Ava Clarke
+  email: ava@example.com
+team:
+  - name: Mina Sato
+    email: mina@example.com
+    role: Photographer
+  - name: Lucas Moreau
+    role: Guide
+seo:
+  title: Our Team
+  description: Meet the people behind the trips.

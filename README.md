@@ -10,13 +10,15 @@ The source of [demo.sveltiacms.app](https://demo.sveltiacms.app/), a live demo o
 
 The sample content shows off:
 
-- **Posts**: a multilingual collection in English, Japanese and French (`multiple_folders` structure), with a relation to Authors, filters, groups, a draft, a [table view](https://sveltiacms.app/docs/collections/entries/views#table-view) with custom columns (`table_columns`) and [bulk editing](https://sveltiacms.app/docs/collections/entries/operations#bulk-editing-entries) (`bulk_edit`)
+- **Posts**: a multilingual collection in English, Japanese and French (`multiple_folders` structure), with a relation to Authors, [field groups](https://sveltiacms.app/docs/field-groups) as tabs, an [SEO field](https://sveltiacms.app/docs/fields/seo), limited content search (`search_fields`), filters, groups, a draft, a [table view](https://sveltiacms.app/docs/collections/entries/views#table-view) with custom columns (`table_columns`) and [bulk editing](https://sveltiacms.app/docs/collections/entries/operations#bulk-editing-entries) (`bulk_edit`)
 - **Authors**: YAML entries with a collection-level media folder, table columns and bulk editing
 - **Pages**: a nested collection shown as a tree
-- **Field Types**: a file collection with one entry per built-in field type, showing its main options
-- **API Examples**: [JavaScript API](https://sveltiacms.app/docs/api) examples defined in `api.js`: custom preview styles and templates, editor components, a field type and a string transformation, event hooks, and a Demo Guide custom page
+- **Field Types**: a file collection with one entry per built-in field type, showing its main options, including the [SEO](https://sveltiacms.app/docs/fields/seo) field, [equations](https://sveltiacms.app/docs/fields/richtext#equations), [toolbar menus](https://sveltiacms.app/docs/fields/richtext#toolbar-menus), [Compute arithmetic](https://sveltiacms.app/docs/fields/compute#arithmetic-expressions), [image properties](https://sveltiacms.app/docs/fields/image#image-properties), [keyed lists](https://sveltiacms.app/docs/fields/list#map-key-field) and [fieldsets](https://sveltiacms.app/docs/fieldsets)
+- **API Examples**: [JavaScript API](https://sveltiacms.app/docs/api) examples defined in `api.js`: custom preview styles and templates, editor components, a field type with a default value, a string transformation, an [editor syntax](https://sveltiacms.app/docs/api/editor-syntaxes) for Hugo shortcodes, [MDX](https://sveltiacms.app/docs/mdx) components, event hooks, and a Demo Guide custom page
 - **Site Settings**, **Navigation** and **Theme**: singletons in YAML (with `single_file` i18n), JSON and TOML
 - **Downloads**: an asset collection
+
+Site-wide options in `config.yml` include a [`theme`](https://sveltiacms.app/docs/customization#theme) that matches the logo, [asset metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) (the `.sveltia/media` folder in `seed/`), image `fit` transformations, `fallback_placeholders` and `i18n: sync` for translations, and [field groups](https://sveltiacms.app/docs/field-groups).
 
 ## Repository layout
 

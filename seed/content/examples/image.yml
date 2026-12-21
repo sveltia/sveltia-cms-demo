@@ -4,3 +4,8 @@ gallery:
   - /images/misty-valley.webp
   - /images/cliffs.webp
 svg: /images/logo.svg
+properties:
+  src: /images/waterfall.webp
+  alt: A waterfall dropping into a green valley
+  caption: The upper falls after a rainy week
+  credit: Lorem Picsum

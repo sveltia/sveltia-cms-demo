@@ -16,12 +16,13 @@ const seedDir = join(import.meta.dirname, '..', 'seed');
 export const manifestPath = join(seedDir, 'manifest.json');
 
 /**
- * Get the manifest content: the paths of the files in `seed/`, except dotfiles like `.DS_Store`.
+ * Get the manifest content: the paths of the files in `seed/`, except `.DS_Store`. Folders like
+ * `.sveltia`, which holds asset metadata, are included.
  * @returns {Promise<string>} JSON.
  */
 export const getManifest = async () => {
   const files = (await readdir(seedDir, { recursive: true, withFileTypes: true }))
-    .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+    .filter((entry) => entry.isFile() && entry.name !== '.DS_Store')
     .map((entry) => relative(seedDir, join(entry.parentPath, entry.name)).split(sep).join('/'))
     .filter((path) => path !== 'manifest.json')
     .sort();

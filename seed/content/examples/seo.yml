@@ -1,0 +1,14 @@
+basic:
+  title: Hiking the Coastal Trail in Spring – Distances and Viewpoints
+  description: A short guide to the coastal trail, with distances, viewpoints and the best time of year to go.
+all:
+  title: Coastal Trail Guide
+  description: Everything you need to hike the coastal trail.
+  canonical: https://example.com/coastal-trail/
+  noindex: false
+  keywords:
+    - hiking
+    - coast
+custom:
+  metaTitle: Coastal Trail Guide for First-Time Hikers
+summary: A short guide to the coastal trail.

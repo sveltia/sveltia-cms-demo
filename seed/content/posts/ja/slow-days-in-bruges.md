@@ -7,6 +7,10 @@ tags:
   - Cities
 cover: /images/bruges.webp
 description: 運河、石畳、そしてたくさんのワッフル。
+seo:
+  title: "ブルージュでのんびりと：3日間の旅の記録"
+  description: 運河、石畳、そしてたくさんのワッフル。計画を立てずに歩いたブルージュの3日間。
+  image: /images/bruges.webp
 ---
 
 ブルージュは計画を立てずに歩くのがいちばんです。どの運河も別の橋へとつながり、どの橋のそばにも 1 時間は座っていたくなるカフェがあります。

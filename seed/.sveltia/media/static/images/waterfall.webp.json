@@ -1,0 +1,9 @@
+{
+  "credit": "Photo by <a href=\"https://picsum.photos/\">Lorem Picsum</a>",
+  "license": { "name": "Unsplash License", "url": "https://unsplash.com/license" },
+  "alt": { "en": "A waterfall dropping into a green valley", "ja": "緑の谷へ落ちる滝", "fr": "Une cascade qui tombe dans une vallée verte" },
+  "description": { "en": "The upper falls on the waterfall trail, after a week of rain." },
+  "tags": ["water", "hiking"],
+  "focus": { "x": 40, "y": 60 },
+  "fields": {}
+}

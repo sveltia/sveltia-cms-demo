@@ -8,3 +8,18 @@ stops:
     number: 1
   - name: Valley Loop
     number: 2
+lines:
+  - line: 1
+    name: Guided hike
+    price: 45
+    quantity: 2
+    amount: 90
+  - line: 2
+    name: Canoe rental
+    price: 30.5
+    quantity: 1
+    amount: 30.5
+discount: 10
+total: 108.45
+notes: A **two-day** trip with a guided hike and a canoe rental on the lake.
+excerpt: A two-day trip with a guided hike and a canoe rental on...

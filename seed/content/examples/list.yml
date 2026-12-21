@@ -26,3 +26,14 @@ blocks:
   - type: photo
     src: /images/highland-cow.webp
     caption: A local resident
+keyed:
+  theme:
+    value: forest
+  language:
+    value: en
+picked:
+  about:
+    banner: Meet the team
+described:
+  - type: callout
+    text: Bring a rain jacket, even in summer.

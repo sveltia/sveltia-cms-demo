@@ -1,3 +1,4 @@
 note: Edit this note and save the entry. The hidden values are kept.
 layout: example
 id: 4f2a9c1e
+permalink: trips/{{ title | slugify }}/index.html

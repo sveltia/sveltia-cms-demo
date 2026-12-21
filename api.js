@@ -40,12 +40,12 @@ const PostcardPreview = ({ entry, widgetFor, getAsset }) => {
 
   return html`
     <article class="postcard">
-      ${photo && html`<img src=${getAsset(photo)?.url ?? photo} alt="" />`}
+      ${photo && html`<img data-key-path="photo" src=${getAsset(photo)?.url ?? photo} alt="" />`}
       <div class="postcard-body">
         <div class="postcard-message">${widgetFor('message')}</div>
         <div class="postcard-address">
-          <p>${entry.getIn(['data', 'to'])}</p>
-          <p class="postcard-from">From ${entry.getIn(['data', 'from'])}</p>
+          <p data-key-path="to">${entry.getIn(['data', 'to'])}</p>
+          <p class="postcard-from" data-key-path="from">From ${entry.getIn(['data', 'from'])}</p>
         </div>
       </div>
     </article>
@@ -252,6 +252,8 @@ CMS.registerFieldType({
   controlComponent: RatingControl,
   previewComponent: RatingPreview,
   summaryComponent: RatingPreview,
+  // Filled in for a new entry or list item, unless the field has a `default` of its own
+  default: 3,
   // Validates the custom `max` option in the configuration
   schema: { properties: { max: { type: 'integer', minimum: 1, maximum: 10 } } },
 });
@@ -267,15 +269,176 @@ CMS.registerStringTransformation('initials', (value) =>
     .join(''),
 );
 
+// Editor syntax: keep Hugo-style shortcodes as written, and edit their tags with forms
+// https://sveltiacms.app/docs/api/editor-syntaxes
+
+const PAIRED = ['note'];
+const TAG = /\{\{<\s*(\/)?([\w-]+)((?:"(?:\\.|[^"\\\n])*"|(?!\}\})[^"])*?)\s*>\}\}/y;
+const ARGUMENT = /\s*(?:(\w+)=)?("(?:\\.|[^"\\\n])*"|-?\d+\b)/y;
+
+CMS.registerEditorSyntax('shortcodes', {
+  label: 'Shortcode',
+  startCharacters: '{',
+  escapeCharacters: '{',
+  allowSplitTags: true,
+
+  readToken: (text, index) => {
+    if (!text.startsWith('{{', index)) {
+      return null;
+    }
+
+    TAG.lastIndex = index;
+
+    const [source, isClose, name] = TAG.exec(text) ?? [];
+
+    if (!source) {
+      return undefined;
+    }
+
+    return {
+      type: 'tag',
+      start: index,
+      end: index + source.length,
+      name,
+      kind: isClose ? 'close' : PAIRED.includes(name) ? 'open' : 'self-closing',
+    };
+  },
+
+  formatTag: (name, kind) => `{{< ${kind === 'close' ? '/' : ''}${name} >}}`,
+
+  tags: {
+    read: (source) => {
+      TAG.lastIndex = 0;
+
+      const [open, isClose, name, args] = TAG.exec(source) ?? [];
+
+      if (!open || isClose) {
+        return undefined;
+      }
+
+      const attributes = {};
+      let index = 0;
+      let position = 0;
+
+      while (args.slice(index).trim()) {
+        ARGUMENT.lastIndex = index;
+
+        const [match, key, value] = ARGUMENT.exec(args) ?? [];
+
+        if (!match) {
+          return undefined;
+        }
+
+        attributes[key ?? position] = JSON.parse(value);
+        position += key ? 0 : 1;
+        index += match.length;
+      }
+
+      if (open === source) {
+        return { name, kind: 'self-closing', attributes };
+      }
+
+      const close = `{{< /${name} >}}`;
+
+      return source.endsWith(close)
+        ? { name, kind: 'open', attributes, content: source.slice(open.length, -close.length) }
+        : undefined;
+    },
+
+    write: ({ name, attributes, children, inline }) => {
+      const args = Object.entries(attributes)
+        .filter(([, value]) => value !== undefined)
+        .map(([key, value]) => (/^\d+$/.test(key) ? '' : `${key}=`) + JSON.stringify(value));
+
+      const open = `{{< ${[name, ...args].join(' ')} >}}`;
+      const close = `{{< /${name} >}}`;
+
+      if (!children) {
+        return PAIRED.includes(name) ? `${open}${close}` : open;
+      }
+
+      return inline ? `${open}${children}${close}` : `${open}\n${children}\n${close}`;
+    },
+  },
+});
+
+// A shortcode without content
+CMS.registerEditorComponent({
+  id: 'video',
+  label: 'Video',
+  icon: 'smart_display',
+  tag: { syntax: 'shortcodes', name: 'video', positional: ['id'] },
+  fields: [{ name: 'id', label: 'Video ID' }],
+});
+
+// A paired shortcode with content; `onInsert` fills it with the text selected in the editor
+CMS.registerEditorComponent({
+  id: 'note',
+  label: 'Note',
+  icon: 'sticky_note_2',
+  tag: { syntax: 'shortcodes', name: 'note' },
+  fields: [
+    { name: 'title', label: 'Title', required: false },
+    { name: 'children', label: 'Content', widget: 'richtext' },
+  ],
+  onInsert: ({ selectedMarkdown }) => ({ children: selectedMarkdown }),
+});
+
+// MDX: components registered with the `jsx` option are read and written as JSX elements
+// https://sveltiacms.app/docs/mdx
+
+CMS.registerEditorComponent({
+  id: 'mdx-callout',
+  label: 'JSX Callout',
+  icon: 'campaign',
+  jsx: { name: 'Callout', import: "import Callout from '@components/Callout.astro'" },
+  fields: [
+    {
+      name: 'type',
+      label: 'Type',
+      widget: 'select',
+      options: ['info', 'warning'],
+      default: 'info',
+    },
+    { name: 'children', label: 'Content', widget: 'richtext' },
+  ],
+  toPreview: ({ type = 'info', children = '' }) => {
+    const element = document.createElement('aside');
+
+    element.style.cssText = 'padding: 8px 16px; border-left: 4px solid #3a6ea5';
+    element.dataset.type = type;
+    CMS.renderRichText(element, children, { fieldConfig: { format: 'mdx' } });
+
+    return element;
+  },
+});
+
+CMS.registerEditorComponent({
+  id: 'mdx-tweet',
+  label: 'JSX Tweet',
+  icon: 'chat',
+  jsx: { name: 'Tweet', import: "import Tweet from '@components/Tweet.astro'" },
+  fields: [{ name: 'id', label: 'Tweet ID' }],
+  toPreview: ({ id = '' }) => {
+    const element = document.createElement('p');
+
+    element.textContent = `Tweet ${id}`;
+
+    return element;
+  },
+});
+
 // Custom page: a guide to this demo, shown in the global toolbar
 // https://sveltiacms.app/docs/api/custom-pages
 
 const API_EXAMPLES = [
-  ['Custom Preview Styles & Templates', 'postcard', 'preview-templates'],
-  ['Custom Editor Components', 'editor-components', 'editor-components'],
-  ['Custom Field Types', 'field-types', 'field-types'],
-  ['Custom String Transformations', 'string-transformations', 'string-transformations'],
-  ['Event Hooks', 'events', 'events'],
+  ['Custom Preview Styles & Templates', 'postcard', 'api/preview-templates'],
+  ['Custom Editor Components', 'editor-components', 'api/editor-components'],
+  ['Custom Field Types', 'field-types', 'api/field-types'],
+  ['Custom String Transformations', 'string-transformations', 'api/string-transformations'],
+  ['Editor Syntaxes', 'editor-syntaxes', 'api/editor-syntaxes'],
+  ['MDX', 'mdx', 'mdx'],
+  ['Event Hooks', 'events', 'api/events'],
 ];
 
 /**
@@ -299,7 +462,7 @@ const DemoGuide = () => html`
           <li key=${file}>
             <a href=${`#/collections/api/entries/${file}`}>${label}</a>
             ${' · '}
-            <a href=${`https://sveltiacms.app/docs/api/${doc}`} target="_blank">Docs</a>
+            <a href=${`https://sveltiacms.app/docs/${doc}`} target="_blank">Docs</a>
           </li>
         `,
       )}

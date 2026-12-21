@@ -7,6 +7,10 @@ tags:
   - Cities
 cover: /images/bruges.webp
 description: Des canaux, des pavés et beaucoup de gaufres.
+seo:
+  title: "Des jours tranquilles à Bruges : carnet de voyage de trois jours"
+  description: Des canaux, des pavés et beaucoup de gaufres. Notre exploration de Bruges sans plan.
+  image: /images/bruges.webp
 ---
 
 Bruges se découvre mieux sans programme. Chaque canal semble mener à un autre pont, et chaque pont à un café où l’on a envie de s’asseoir une heure.

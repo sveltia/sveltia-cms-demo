@@ -1,0 +1,13 @@
+body: |-
+  import Callout from '@components/Callout.astro'
+  import Tweet from '@components/Tweet.astro'
+
+  MDX files can hold **Markdown** and JSX components, such as the callout below.
+
+  <Callout type="warning">
+    Trail closures change with the **season**. Check before you go.
+  </Callout>
+
+  <Tweet id="1234567890" />
+
+  Total stops: {stops.length}

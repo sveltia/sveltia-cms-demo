@@ -17,3 +17,15 @@ raw: |-
   ## Plain Markdown
 
   No toolbar, just text.
+math: |-
+  The area of a circle is $A = \pi r^2$, and the Gaussian integral is:
+
+  $$
+  \int_{-\infty}^{\infty} e^{-x^2} \, dx = \sqrt{\pi}
+  $$
+menus: |-
+  Open the **Blocks** menu to insert a table, a horizontal rule or a More tag.
+
+  - [ ] Pack the tent
+  - [x] Charge the camera
+single_line: A single line with **bold** and *italic*

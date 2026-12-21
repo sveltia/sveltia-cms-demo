@@ -17,8 +17,8 @@ await Promise.all(SITE_FILES.map((name) => cp(join(root, name), join(distDir, na
 
 await cp(join(root, 'seed'), join(distDir, 'seed'), {
   recursive: true,
-  // Skip dotfiles like `.DS_Store`, which aren’t listed in the manifest
-  filter: (source) => !basename(source).startsWith('.'),
+  // Skip `.DS_Store`, which isn’t listed in the manifest, but keep folders like `.sveltia`
+  filter: (source) => basename(source) !== '.DS_Store',
 });
 
 const manifest = await getManifest();

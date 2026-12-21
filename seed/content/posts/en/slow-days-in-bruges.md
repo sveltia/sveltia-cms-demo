@@ -7,6 +7,10 @@ tags:
   - Cities
 cover: /images/bruges.webp
 description: Canals, cobblestones and a lot of waffles.
+seo:
+  title: "Slow Days in Bruges: A Three-Day Travel Journal and Guide"
+  description: Canals, cobblestones and a lot of waffles. See how we explored Bruges without a plan, and the café, boat tour and Belfry stops worth your time.
+  image: /images/bruges.webp
 ---
 
 Bruges is best explored without a plan. Every canal seems to lead to another bridge, and every bridge to a café you’ll want to sit in for an hour.

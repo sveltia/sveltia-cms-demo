@@ -7,6 +7,8 @@ tags:
   - Tips
 cover: /images/welcome.webp
 description: A quick tour of what you can try on this demo site.
+seo:
+  noindex: true
 ---
 
 This is a live demo of [Sveltia CMS](https://sveltiacms.app/). Everything you see is stored in your own browser, so feel free to edit, create and delete anything. Nobody else will see your changes.

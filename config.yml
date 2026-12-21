@@ -14,8 +14,28 @@ app_title: Sveltia CMS Demo
 logo:
   src: /logo.svg
 
+theme:
+  colors:
+    accent:
+      light: "#2f7d5b"
+      dark: "#5fbf92"
+    neutral: "#6b7a72"
+  border_radius: 6
+
 media_folder: static/images
 public_folder: /images
+
+# Keeps the credit, alt text, tags and focal point of each asset in `.sveltia/media`, and crops
+# uploaded images to 3:2 without enlarging small ones.
+media_libraries:
+  default:
+    config:
+      metadata: true
+      transformations:
+        raster_image:
+          width: 1600
+          height: 1067
+          fit: aspect-crop
 
 output:
   omit_empty_optional_fields: true
@@ -24,6 +44,23 @@ i18n:
   structure: multiple_folders
   locales: [en, ja, fr]
   default_locale: en
+  fallback_placeholders: true
+
+# Fieldsets define fields once, to include in any collection, file, or List or Object field.
+fieldsets:
+  seo_page:
+    - name: seo
+      label: SEO
+      widget: seo
+      required: false
+      fields: [title, description, image, noindex]
+  person:
+    - name: name
+      label: Name
+    - name: email
+      label: Email
+      type: email
+      required: false
 
 collections:
   - name: posts
@@ -68,49 +105,72 @@ collections:
         - name: author
           label: Author
           field: author
-    fields:
-      - name: title
-        label: Title
-        i18n: true
-      - name: date
-        label: Published Date
-        widget: datetime
-        i18n: duplicate
-      - name: draft
-        label: Draft
-        widget: boolean
-        default: false
-        i18n: duplicate
-      - name: author
-        label: Author
-        widget: relation
-        collection: authors
-        value_field: "{{slug}}"
-        search_fields: [name]
-        display_fields: [name]
-        i18n: duplicate
-      - name: tags
-        label: Tags
-        widget: select
-        multiple: true
-        options: [Coast, Forest, Mountains, Lakes, Cities, Desert, Night Sky, Tips]
-        required: false
-        i18n: duplicate
-      - name: cover
-        label: Cover Image
-        widget: image
-        required: false
-        i18n: duplicate
-      - name: description
-        label: Description
-        widget: text
-        hint: A short summary shown in search results and social media cards.
-        required: false
-        i18n: true
-      - name: body
-        label: Body
-        widget: richtext
-        i18n: true
+          collapsed: true
+    search_fields: [title, description, tags]
+    field_groups:
+      - name: content
+        label: Content
+        fields:
+          - name: title
+            label: Title
+            i18n: true
+          - name: body
+            label: Body
+            widget: richtext
+            i18n: true
+      - name: details
+        label: Details
+        fields:
+          - name: date
+            label: Published Date
+            widget: datetime
+            i18n: duplicate
+          - name: draft
+            label: Draft
+            widget: boolean
+            default: false
+            i18n: duplicate
+          - name: author
+            label: Author
+            widget: relation
+            collection: authors
+            value_field: "{{slug}}"
+            search_fields: [name]
+            display_fields: [name]
+            i18n: duplicate
+          - name: tags
+            label: Tags
+            widget: select
+            multiple: true
+            options: [Coast, Forest, Mountains, Lakes, Cities, Desert, Night Sky, Tips]
+            required: false
+            i18n: sync
+            hint: "With `i18n: sync`, a change made in any locale is copied to the others."
+          - name: cover
+            label: Cover Image
+            label_localized:
+              ja: カバー画像
+              fr: Image de couverture
+            widget: image
+            required: false
+            i18n: duplicate
+          - name: description
+            label: Description
+            widget: text
+            hint: A short summary of the post, used by the SEO description when that is left empty.
+            required: false
+            i18n: true
+      - name: seo
+        label: SEO
+        fields:
+          - name: seo
+            label: SEO
+            widget: seo
+            i18n: true
+            required: false
+            fields: [title, description, image, noindex]
+            site_name: Sveltia CMS Demo
+            hint: Search engine properties. The title and description fall back to the entry’s own, shown as placeholders.
 
   - name: authors
     label: Authors
@@ -176,6 +236,7 @@ collections:
         label: Body
         widget: richtext
         required: false
+      - include: seo_page
 
   - divider: true
 
@@ -228,6 +289,13 @@ collections:
             allow_language_selection: false
             output_code_only: true
             hint: "`output_code_only` saves just the code, and `allow_language_selection: false` hides the language menu."
+            required: false
+          - name: wrapped
+            label: Wrap Long Lines
+            widget: code
+            default_language: markdown
+            wrap: true
+            hint: "`wrap: true` wraps long lines by default. The toolbar switch still toggles it."
             required: false
 
       - name: color
@@ -285,6 +353,55 @@ collections:
                 label: Stop Number
                 widget: compute
                 value: "{{index}}"
+          - name: lines
+            label: Invoice Lines
+            label_singular: Line
+            widget: list
+            summary: "{{name}}: {{amount}}"
+            hint: "With `value_type`, `value` is an arithmetic expression. `*` stands for the current item, and `sum()` adds up every item."
+            required: false
+            fields:
+              - name: line
+                label: Line
+                widget: compute
+                value_type: int
+                value: "{{index}} + 1"
+              - name: name
+                label: Name
+              - name: price
+                label: Price
+                widget: number
+                value_type: float
+                before_input: $
+              - name: quantity
+                label: Quantity
+                widget: number
+                value_type: int
+                min: 1
+              - name: amount
+                label: Amount
+                widget: compute
+                value_type: float
+                value: "{{fields.lines.*.price}} * {{fields.lines.*.quantity}}"
+          - name: discount
+            label: Discount (%)
+            widget: number
+            required: false
+          - name: total
+            label: Total
+            widget: compute
+            value_type: float
+            value: "round(sum({{fields.lines.*.amount}}) * (1 - {{fields.discount | default('0')}} / 100), 2)"
+          - name: notes
+            label: Notes
+            widget: richtext
+            minimal: true
+            required: false
+            hint: "The next field turns this into a plain-text excerpt with `plainify` and `truncate`."
+          - name: excerpt
+            label: Excerpt
+            widget: compute
+            value: "{{fields.notes | plainify | truncate(60, '...')}}"
 
       - name: datetime
         label: DateTime
@@ -326,6 +443,14 @@ collections:
             auto_now: [create, update]
             hint: "`auto_now` fills in the current time when the entry is created and saved."
             required: false
+          - name: localized
+            label: Localized Month
+            widget: datetime
+            time_format: false
+            format: D MMMM YYYY
+            localize_format: fr
+            hint: "`localize_format` writes the month name in French, e.g. `1 mars 2026`. Use `true` to follow the locale of the content."
+            required: false
 
       - name: file
         label: File
@@ -351,6 +476,33 @@ collections:
             hint: "`accept: .gpx` limits the file types."
             required: false
 
+      - name: fieldsets
+        label: Fieldsets
+        icon: stacks
+        file: content/examples/fieldsets.yml
+        fields:
+          - name: owner
+            label: Included in an Object
+            widget: object
+            summary: "{{name}}"
+            hint: "A fieldset is defined once in the top-level `fieldsets` option, and `include: person` adds its fields here."
+            required: false
+            fields:
+              - include: person
+          - name: team
+            label: Included in a List
+            label_singular: Member
+            widget: list
+            summary: "{{name}}"
+            hint: The same `person` fieldset gives each list item its subfields.
+            required: false
+            fields:
+              - include: person
+              - name: role
+                label: Role
+                required: false
+          - include: seo_page
+
       - name: hidden
         label: Hidden
         icon: visibility_off
@@ -359,7 +511,7 @@ collections:
           - name: note
             label: Visible Field
             widget: text
-            hint: This entry also has two Hidden fields, `layout` and `id`, which aren’t shown in the editor but are still saved in the file.
+            hint: This entry also has three Hidden fields, `layout`, `id` and `permalink`, which aren’t shown in the editor but are still saved in the file. The `permalink` default has a backslash before its curly braces, so it’s saved as a template for your site generator instead of being filled in.
             required: false
           - name: layout
             label: Layout
@@ -369,6 +521,10 @@ collections:
             label: ID
             widget: hidden
             default: "{{uuid_short}}"
+          - name: permalink
+            label: Permalink
+            widget: hidden
+            default: 'trips/\{{ title | slugify }}/index.html'
 
       - name: image
         label: Image
@@ -393,6 +549,30 @@ collections:
             accept: image/svg+xml
             choose_url: false
             hint: "`accept` limits the file types, and `choose_url: false` hides the URL input."
+            required: false
+          - name: properties
+            label: With Properties
+            widget: image
+            fields:
+              - src
+              - { name: alt, required: true, use_ai: true }
+              - caption
+              - credit
+              - width
+              - height
+              - focus
+            hint: "`fields` saves an object with the alt text, caption, credit, size and focal point. `use_ai` adds a button that writes the alt text with your own AI key."
+            required: false
+          - name: folder
+            label: Limited Folders
+            widget: image
+            media_folder: /static/images/authors
+            public_folder: /images/authors
+            media_libraries:
+              default:
+                config:
+                  folders: [field]
+            hint: "`folders: [field]` offers only the field’s own `media_folder`, here the author photos, instead of every folder. It’s set under `media_libraries`, `default`, `config`."
             required: false
 
       - name: keyvalue
@@ -500,6 +680,61 @@ collections:
                   - name: caption
                     label: Caption
                     required: false
+          - name: keyed
+            label: Keyed List
+            label_singular: Setting
+            widget: list
+            map_key_field: key
+            summary: "{{key}}"
+            hint: "`map_key_field` saves the list as an object keyed by a subfield, not an array."
+            required: false
+            fields:
+              - name: key
+                label: Key
+              - name: value
+                label: Value
+          - name: picked
+            label: Keyed List with Picked Keys
+            label_singular: Page
+            widget: list
+            map_key_field: page
+            summary: "{{page}}"
+            hint: The key can be picked from a Relation or Select field instead of typed.
+            required: false
+            fields:
+              - name: page
+                label: Page
+                widget: relation
+                collection: pages
+                value_field: "{{slug}}"
+                search_fields: [title]
+                display_fields: [title]
+              - name: banner
+                label: Banner Text
+          - name: described
+            label: Described Types
+            label_singular: Block
+            widget: list
+            hint: "Each type can have a `description`, shown in the Add menu, and a `hint`, shown above its subfields."
+            required: false
+            types:
+              - name: callout
+                label: Callout
+                description: A highlighted box for tips and warnings.
+                hint: Keep it short; callouts stand out.
+                summary: "{{text}}"
+                fields:
+                  - name: text
+                    label: Text
+                    widget: text
+              - name: divider
+                label: Divider
+                description: A horizontal line between sections.
+                fields:
+                  - name: style
+                    label: Style
+                    widget: select
+                    options: [Solid, Dashed, Dotted]
 
       - name: map
         label: Map
@@ -654,6 +889,18 @@ collections:
             display_fields: [items.*.label]
             hint: Picks an item from a list in a singleton, here the Navigation menu items.
             required: false
+          - name: newest
+            label: Sorted
+            widget: relation
+            collection: posts
+            value_field: "{{slug}}"
+            search_fields: [title]
+            display_fields: [title]
+            sort_by:
+              field: date
+              direction: descending
+            hint: "`sort_by` lists the newest posts first, instead of alphabetically."
+            required: false
 
       - name: richtext
         label: RichText
@@ -669,8 +916,8 @@ collections:
             label: HTML
             widget: richtext
             format: html
-            buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, align]
-            hint: "`format: html` saves HTML instead of Markdown, and enables the `align` button."
+            buttons: [bold, italic, underline, link, heading-two, heading-three, bulleted-list, numbered-list, align]
+            hint: "`format: html` saves HTML instead of Markdown, and allows the `underline` and `align` buttons."
             required: false
           - name: minimal
             label: Minimal
@@ -685,6 +932,49 @@ collections:
             widget: richtext
             modes: [raw]
             hint: "`modes: [raw]` shows the plain Markdown editor only."
+            required: false
+          - name: math
+            label: Equations
+            widget: richtext
+            math: true
+            hint: "With `math: true`, write TeX between dollar signs, like `$x^2$`, or use the Insert Equation button. The preview typesets it."
+            required: false
+          - name: menus
+            label: Toolbar Menus
+            widget: richtext
+            buttons: [bold, italic, strikethrough, code, link, heading-two, bulleted-list, numbered-list, task-list, quote]
+            editor_components: [image, table, hr, more]
+            toolbar_menus:
+              - label: Blocks
+                icon: view_agenda
+                items: [table, hr, more]
+              - label: Less Used
+                items: [strikethrough, code]
+            hint: "`toolbar_menus` groups buttons and components into your own menus. `more` inserts a More tag, and `task-list` makes a checklist."
+            required: false
+          - name: image_props
+            label: Image Properties
+            widget: richtext
+            image_fields:
+              - src
+              - { name: alt, required: true }
+              - caption
+              - { name: width, readonly: true }
+              - { name: height, readonly: true }
+              - name: class
+                label: Alignment
+                options:
+                  - { label: Left, value: align-left }
+                  - { label: Center, value: align-center }
+                  - { label: Right, value: align-right }
+            hint: "`image_fields` chooses the properties of the built-in Image component. Here the alt text is required and a CSS class aligns the image."
+            required: false
+          - name: single_line
+            label: Single Line
+            widget: richtext
+            multiline: false
+            buttons: [bold, italic, link]
+            hint: "`multiline: false` keeps the content in one paragraph, e.g. for a title with inline formatting."
             required: false
 
       - name: select
@@ -723,6 +1013,42 @@ collections:
             max: 3
             options: [Hiking, Cycling, Kayaking, Climbing, Camping, Photography, Birdwatching, Skiing]
             hint: "`min` and `max` limit the number of choices."
+            required: false
+
+      - name: seo
+        label: SEO
+        icon: search
+        file: content/examples/seo.yml
+        fields:
+          - name: basic
+            label: Title & Description
+            widget: seo
+            hint: "The default properties are `title` and `description`. A bar compares the length with the recommended range, and a search result preview updates as you type."
+            required: false
+          - name: all
+            label: All Properties
+            widget: seo
+            site_name: Sveltia CMS Demo
+            fields: [title, description, image, canonical, noindex, keywords]
+            hint: "The other properties are `image`, `canonical`, `noindex` and `keywords`. `site_name` sets the name in the preview."
+            required: false
+          - name: custom
+            label: Custom Names & Lengths
+            widget: seo
+            fields:
+              - { name: metaTitle, property: title, label: Meta Title, length: [30, 70], required: true }
+              - { name: metaDescription, property: description, label: Meta Description, fallback: summary, length: false }
+              - { name: social_image, property: image, fields: [src, alt] }
+              - name: robots
+                label: Robots Directive
+                widget: select
+                options: [index, noindex, nofollow]
+            hint: "`name` and `property` rename a property, `length` changes the recommended range (or hides the bar with `false`), `fallback` names the field your site uses when it’s empty, and an ordinary field can sit among the properties."
+            required: false
+          - name: summary
+            label: Summary
+            widget: text
+            hint: The `fallback` of the field above, shown as its placeholder when empty.
             required: false
 
       - name: string
@@ -879,7 +1205,7 @@ collections:
             widget: rating
             hint: >-
               A custom `rating` field type registered with `CMS.registerFieldType()`, saved as a
-              number.
+              number. The field type provides the default value, 3.
             required: false
           - name: rating_10
             label: Rating out of 10
@@ -925,6 +1251,38 @@ collections:
             fields:
               - name: name
                 label: Name
+
+      - name: editor-syntaxes
+        label: Editor Syntaxes
+        icon: terminal
+        file: content/api/editor-syntaxes.yml
+        fields:
+          - name: body
+            label: Hugo Shortcodes
+            widget: richtext
+            format: shortcodes
+            editor_components: [video, note]
+            hint: >-
+              `CMS.registerEditorSyntax()` teaches the editor to keep `{{< … >}}` shortcodes as
+              written. Components registered with `tag` edit them with forms. Select some text and
+              choose Note to wrap it.
+            required: false
+
+      - name: mdx
+        label: MDX
+        icon: deployed_code
+        file: content/api/mdx.yml
+        fields:
+          - name: body
+            label: MDX
+            widget: richtext
+            format: mdx
+            editor_components: [mdx-callout, mdx-tweet]
+            hint: >-
+              MDX keeps `import` lines, JSX components and expressions as written. Components
+              registered with the `jsx` option open as forms, and the `import` line is added when
+              you insert one. Switch to the Markdown mode to see the source.
+            required: false
 
       - name: events
         label: Event Hooks

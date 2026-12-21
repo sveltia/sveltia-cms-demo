@@ -1,0 +1,8 @@
+body: |-
+  Hugo shortcodes stay exactly as written, while editors can change them with a form.
+
+  {{< video "dQw4w9WgXcQ" >}}
+
+  {{< note title="Trail etiquette" >}}
+  Stay on the path and take your litter home.
+  {{< /note >}}
