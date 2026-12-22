@@ -5,7 +5,7 @@
 #
 # The `test-repo` backend keeps everything in your browser’s origin private file system (OPFS).
 # Nothing is sent to a server, and the sample content in `seed/` is copied there when you first
-# sign in. To start over, choose Settings > Advanced > Erase All Data.
+# sign in. To start over, choose Settings > Data Management > Erase All Data.
 
 backend:
   name: test-repo
@@ -402,6 +402,68 @@ collections:
             label: Excerpt
             widget: compute
             value: "{{fields.notes | plainify | truncate(60, '...')}}"
+
+      - name: conditional
+        label: Conditional Fields
+        icon: rule
+        file: content/examples/conditional.yml
+        fields:
+          - name: layout
+            label: Layout
+            widget: select
+            options:
+              - { label: Grid, value: grid }
+              - { label: Masonry, value: masonry }
+              - { label: Stack, value: stack }
+            default: grid
+            hint: The `condition` option shows a field only when other fields have certain values. Choose Stack to hide Columns and Badge.
+          - name: columns
+            label: Columns
+            widget: number
+            min: 1
+            max: 6
+            default: 3
+            condition: { field: layout, in: [grid, masonry] }
+            hint: "`condition: { field: layout, in: [grid, masonry] }`. The value of a hidden field isn’t saved, but it comes back if you switch the layout again before saving."
+          - name: featured
+            label: Featured
+            widget: boolean
+            required: false
+          - name: badge
+            label: Badge
+            condition:
+              all:
+                - { field: layout, ne: stack }
+                - { field: featured, eq: true }
+            hint: "`all` requires every rule: the layout isn’t Stack, and Featured is on. Use `any` to require at least one. A hidden field isn’t validated, even if it’s required."
+          - name: links
+            label: Links
+            label_singular: Link
+            widget: list
+            summary: "{{label}}"
+            collapsed: false
+            hint: A subfield can depend on another subfield of the same item, so each link shows either a URL or a file.
+            required: false
+            fields:
+              - name: label
+                label: Label
+              - name: source
+                label: Source
+                widget: select
+                options:
+                  - { label: URL, value: url }
+                  - { label: File, value: file }
+                default: url
+              - name: url
+                label: URL
+                type: url
+                condition: { field: source, eq: url }
+              - name: file
+                label: File
+                widget: file
+                media_folder: /static/files
+                public_folder: /files
+                condition: { field: source, eq: file }
 
       - name: datetime
         label: DateTime
@@ -1365,7 +1427,12 @@ singletons:
       - name: font
         label: Font
         widget: select
-        options: [System, Serif, Monospace]
+        options: [System, Serif, Monospace, Custom]
+      - name: font_url
+        label: Font URL
+        type: url
+        hint: Shown only when the font is Custom.
+        condition: { field: font, eq: Custom }
       - name: dark_mode
         label: Dark Mode
         widget: select

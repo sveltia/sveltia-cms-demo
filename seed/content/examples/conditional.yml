@@ -1,0 +1,11 @@
+layout: grid
+columns: 3
+featured: true
+badge: Editor’s Pick
+links:
+  - label: Conditional Fields Docs
+    source: url
+    url: https://sveltiacms.app/docs/conditional-fields
+  - label: Trip Checklist
+    source: file
+    file: /files/trip-checklist.txt

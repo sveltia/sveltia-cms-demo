@@ -450,7 +450,7 @@ const DemoGuide = () => html`
     <h2>About This Demo</h2>
     <p>
       Everything here is stored in your browser, so feel free to change anything. To start over,
-      choose Settings › Advanced › Erase All Data.
+      choose Settings › Data Management › Erase All Data.
     </p>
     <p>
       This page is a custom page added with <code>CMS.registerCustomPage()</code>. The following
